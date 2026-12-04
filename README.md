@@ -25,8 +25,9 @@ B_t01 = T01(param)(𝐫, ps)
 B_ts04 = TS04(param)(𝐫, ps)
 B_ta16 = TA16(pdyn=2.0, symhc=-30.0, xind=0.8, byimf=2.0)(𝐫, ps)  # symhc: corrected SYM-H, xind: Newell coupling index
 
-# Using `TsyIGRF` to combine IGRF14 model and Tsyganenko model, default TsyIGRF() == TsyIGRF(T89(iopt=3))
-TsyIGRF()(𝐫, t)
+# Include Earth's internal field
+total = model_t89 + IGRF()
+total(GSM(𝐫), t)
 ```
 
 ### Parameters from data
@@ -36,7 +37,7 @@ TsyIGRF()(𝐫, t)
 ```julia
 using CDAWeb
 t = DateTime("2017-09-08T12:00")
-TsyIGRF(Driven(TS04))(𝐫, t)                # TS04 with Pdyn, SYM-H, IMF and W1–W6 at t
+(Driven(TS04) + IGRF())(GSM(𝐫), t)       # TS04 with Pdyn, SYM-H, IMF and W1–W6 at t
 TsyganenkoModels.inputs(Driven(TS04), t)  # the parameters used
 Driven(T96, t -> (; pdyn = 2.0, dst = -10.0, byimf = 0.0, bzimf = -2.0))  # any source: a function of time
 ```

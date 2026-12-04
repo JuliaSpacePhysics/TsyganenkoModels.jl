@@ -2,7 +2,8 @@ module TsyganenkoModelsCDAWebExt
 
 using CDAWeb: CDAWeb, getdata, times
 using Dates
-using GeoCotrans: GSM, GSW, SVector, rotation
+using GeoCotrans: GSM, GSW, rotation
+using StaticArrays: SVector
 using TsyganenkoModels: TsyganenkoModels, OMNI, T89, T96, T01, TS04, TA16, fill_gaps!, masked_mean, t01_g, ta16_inputs, ts05_w, TS05_R
 
 const STEP = Minute(5)
@@ -72,7 +73,7 @@ function TA16Obs(day::Date)
     vgse = tuple.(vx, vy .+ 29.78, vz)
     t0 = DateTime(day) - PAD * STEP
     b = map(eachindex(vgse)) do k
-        rotation(GSM() => GSW(vgse[k]), t0 + (k - 1) * STEP) * SVector(d.bx[k], d.by[k], d.bz[k])
+        rotation(GSM => GSW(vgse[k]), t0 + (k - 1) * STEP) * SVector(d.bx[k], d.by[k], d.bz[k])
     end
     return TA16Obs(getindex.(b, 2), getindex.(b, 3), vgse)
 end

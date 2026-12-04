@@ -13,4 +13,4 @@ Geopack = {path = "../lib/Geopack.jl"}
 [compat]
 Chairmarks = "1"
 Documenter = "1"
-GeoCotrans = "0.2, 0.3"
+GeoCotrans = "0.4"

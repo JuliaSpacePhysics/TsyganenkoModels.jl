@@ -3,23 +3,20 @@
 
 Model `M` evaluated at time `t` as `M(inputs(m, t))`.
 """
-struct Driven{M, S} <: ExternalFieldModel
+struct Driven{M, S} <: MagneticFieldModel
     source::S
 end
 
 Driven(M::Type{<:TsyganenkoModel}, source = OMNI()) = Driven{M, typeof(source)}(source)
 
-native_csys(::Driven) = (GSM(), Cartesian3())
+# TA16's GSW frame is only known once the driver supplies the wind velocity.
+frame(::Driven) = GSM
 GeoCotrans.freeze(m::Driven{M}, t) where {M} = GeoCotrans.freeze(M(inputs(m, t)), t)
 
 inputs(m::Driven{M}, t) where {M} = inputs(m.source, M, t)
 inputs(f, ::Type, t) = f(t)
 
-# The model's frame may depend on its inputs at `t` (TA16's GSW)
-function evaluate_model(m::Driven, pos, t, from, ::Any, to; kw...)
-    model = GeoCotrans.freeze(m, t)
-    return evaluate_model(model, pos, t, from, native_csys(model), to; kw...)
-end
+evalmodel(m::Driven, x, y, z, t; kw...) = SVector(GeoCotrans.at(m, t)(GSM(x, y, z); kw...))
 
 """
     OMNI()
