@@ -47,7 +47,7 @@ include("ts04_funcs.jl")
 function ts04(x, y, z, ps, pdyn, dst, byimf, bzimf, w1 = 0.0, w2 = 0.0, w3 = 0.0, w4 = 0.0, w5 = 0.0, w6 = 0.0)
     x < -20.0 && @warn "The model is valid sunward from X=-15 Re only, while you are trying to use it at X=$x"
     dst_ast = dst * 0.8 - 13.0 * sqrt(pdyn)
-    return GSM(ts04_extall(pdyn, dst_ast, byimf, bzimf, w1, w2, w3, w4, w5, w6, ps, x, y, z))
+    return ts04_extall(pdyn, dst_ast, byimf, bzimf, w1, w2, w3, w4, w5, w6, ps, x, y, z)
 end
 
 evalmodel(m::TS04, x, y, z, ps::Real) = ts04(x, y, z, ps, m.pdyn, m.dst, m.byimf, m.bzimf, m.w1, m.w2, m.w3, m.w4, m.w5, m.w6)

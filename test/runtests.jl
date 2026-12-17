@@ -34,7 +34,7 @@ end
 
     @testset "near magnetopause and outside magnetosphere" begin
         # intermediate sigma case (S0 - DSIG < sigma < S0 + DSIG)
-        @test t96([-6.5, 13, 13.0], ps, param...) ≈ GSM(10.64621818721388, -0.8896267128450983, 1.9983159012100993)
+        @test T96(param)([-6.5, 13, 13.0], ps) ≈ GSM(10.64621818721388, -0.8896267128450983, 1.9983159012100993)
         @test T01(param)([-6.5, 10, 13.0], ps) ≈ GSM(33.90299388160385, -3.7496216888652825, -4.16584515175392) rtol = 1.0e-6
         @test T01(param)([-6.5, 10, 23.0], ps) ≈ GSM(-0.281726292169127, 3.0187227770015053, -0.45328468009496703) rtol = 1e-14
     end

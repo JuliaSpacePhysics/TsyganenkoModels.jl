@@ -12,11 +12,6 @@ function (m::TsyganenkoModels.TsyganenkoModel)(r::PythonCall.PyList, ps::Real)
 end
 """)
 
-# Re-export Julia functions
-t89 = jl.TsyganenkoModels.t89
-t96 = jl.TsyganenkoModels.t96
-t01 = jl.TsyganenkoModels.t01
-ts04 = jl.TsyganenkoModels.ts04
 dipole_tilt = jl.TsyganenkoModels.dipole_tilt
 
 # Model constructors/types
@@ -30,10 +25,6 @@ IGRF = jl.TsyganenkoModels.IGRF
 __version__ = "0.1.0"
 
 __all__ = [
-    "t89",
-    "t96",
-    "t01",
-    "ts04",
     "dipole_tilt",
     "T89",
     "T96",

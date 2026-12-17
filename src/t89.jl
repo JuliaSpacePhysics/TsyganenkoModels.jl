@@ -28,22 +28,6 @@ const PARAM = [
     -1190.4 2749.9 742.56 -1110.3 -77193.0 7.6727 102.05 -0.096015 -0.74507 0.11214 -1.3614 0.0015157 0.022283 23.164 -0.074146 -2219.1 48253.0 12.714 7.6777 0.57138 2.9633 9.3909 9.7263 11.123 21.558 0.01 0.0 4.4518 4.0 20.0
 ]'  # Transpose to get 30×7 matrix
 
-"""
-    t89(𝐫, ps, iopt; cache=nothing) -> GSM(Bx, By, Bz)
-    t89(x, y, z, ps, iopt)
-    t89(x, y, z, t::AbstractTime, iopt)
-
-Compute GSM components of the magnetic field [nT] produced by extraterrestrial current systems
-in the geomagnetosphere using the Tsyganenko 89 model, given the position `𝐫` or `x`, `y`, `z` in GSM coordinates [Earth radii], the geodipole tilt angle `ps` [radians] / time `t`.
-"""
-function t89(x, y, z, ps, iopt; cache = nothing)
-    @assert 1 ≤ iopt ≤ 7 "iopt must be between 1 and 7"
-    if isnothing(cache) || cache.iopt != iopt
-        cache = t89_init(iopt)
-    end
-    return GSM(_t89_compute(x, y, z, ps, cache))
-end
-
 evalmodel(m::T89, x, y, z, ps::Real) = _t89_compute(x, y, z, ps, m.cache)
 
 function t89_init(iopt::Int)
