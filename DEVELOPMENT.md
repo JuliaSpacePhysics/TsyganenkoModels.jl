@@ -45,3 +45,8 @@ T01:  tamp1 = a[2] + a[3]*dlp1 + a[4]*g1 + a[5]*dst
 TS04: tamp1 = a[2] + a[3]*dlp1 + a[4]*a[39]*w1/√(w1²+a[39]²) + a[5]*dst
 The w-index terms use saturation functions: a*w/√(w²+a²) → 1 as w→∞
 This captures the nonlinear magnetospheric response to prolonged driving.
+
+## Roadmap
+
+- [ ] TA15 model: A forecasting model of the magnetosphere driven by optimal solar-wind coupling functions
+- [ ] Tsyganenko and Mukai (2003): a simple analytical model of the central plasma sheet ion parameters (10 − 50 RE), based on Geotail data.

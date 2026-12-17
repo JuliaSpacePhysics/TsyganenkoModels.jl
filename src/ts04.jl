@@ -1,5 +1,3 @@
-# Tsyganenko-Sitnov 04 Magnetospheric Magnetic Field Model (TS04)
-
 """
     TS04(; pdyn, dst, byimf, bzimf, w1=0.0, w2=0.0, w3=0.0, w4=0.0, w5=0.0, w6=0.0)
 

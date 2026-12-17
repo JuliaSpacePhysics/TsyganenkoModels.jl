@@ -1,8 +1,3 @@
-"""
-    (m::TsyganenkoModel)(r, ps)
-
-Compute the external magnetic field [nT] at position `r` [Earth radii] for dipole tilt `ps` [radians]. Both position and field use the model frame (GSM, or GSW for TA16 with solar wind velocity).
-"""
 abstract type TsyganenkoModel <: MagneticFieldModel end
 
 frame(::TsyganenkoModel) = GSM
@@ -17,7 +12,6 @@ GeoCotrans.freeze(m::TsyganenkoModel, ps::Real) = Tilted(m, ps)
 frame(m::Tilted) = frame(m.model)
 evalmodel(m::Tilted, x, y, z, ::Any; kw...) = evalmodel(m.model, x, y, z, m.ps; kw...)
 
-# Generic model types
 """
     T89(iopt::Integer)
 
