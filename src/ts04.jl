@@ -14,7 +14,7 @@ The fit excludes positions tailward of GSM X = −15 Earth radii.
 # Usage
 ```julia
 model = TS04(pdyn=2.0, dst=-87.0, byimf=2.0, bzimf=-5.0, w1=0.5)
-B = model([1, 2, 3], ps)  # Compute field at position
+B = model([-5.1, 0.3, 2.8], -0.53)  # GSM position in Earth radii, tilt in radians
 ```
 
 # References

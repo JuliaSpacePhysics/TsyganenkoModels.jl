@@ -1,6 +1,7 @@
 ### Changed
 
-- **Breaking** GeoCotrans 0.4 requires a frame for time-based calls, e.g. `model(GSM(𝐫), t)` or `model(𝐫, t; from = GSM)`. Single positions return a `FrameVector`.
+- **Breaking** GeoCotrans 0.4 requires a frame for time-based calls, e.g. `model(GSM(𝐫), t)` or `model(𝐫, t; from = GSM)`. Use `GSM` and `GEO` in place of `GSM()` and `GEO()`.
+- Single-position calls, including `model(𝐫, ps)`, return a `FrameVector`. Access components as `B.x`, `B.y`, `B.z` or use `Vector(B)` for array operations.
 
 ### Removed
 

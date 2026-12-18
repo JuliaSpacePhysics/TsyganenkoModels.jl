@@ -34,7 +34,7 @@ HEOS-1 and -2 (1969-1974), and ISEE-1 and -2 spacecraft data.
 # Usage
 ```julia
 model = T89(2)  # Kp ≈ 1
-B = model([1, 2, 3], ps)  # Compute field at position
+B = model([-5.1, 0.3, 2.8], -0.53)  # GSM position in Earth radii, tilt in radians
 ```
 
 # References
@@ -69,7 +69,7 @@ Tsyganenko 96 model with solar wind parameters.
 # Usage
 ```julia
 model = T96(pdyn=2.0, dst=-87.0, byimf=2.0, bzimf=-5.0)
-B = model([1, 2, 3], ps)  # Compute field at position
+B = model([-5.1, 0.3, 2.8], -0.53)  # GSM position in Earth radii, tilt in radians
 ```
 
 # Model Description
@@ -112,7 +112,7 @@ Tsyganenko 01 model with solar wind parameters.
 # Usage
 ```julia
 model = T01(pdyn=2.0, dst=-87.0, byimf=2.0, bzimf=-5.0)
-B = model([1, 2, 3], ps)  # Compute field at position
+B = model([-5.1, 0.3, 2.8], -0.53)  # GSM position in Earth radii, tilt in radians
 ```
 
 # Model Description
