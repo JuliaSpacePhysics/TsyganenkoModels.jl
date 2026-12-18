@@ -30,7 +30,7 @@ using TsyganenkoModels
 using Dates
 
 # Create model configurations
-model_t89 = T89(2)  # Kp level 2
+model_t89 = T89(2)  # Kp ≈ 1
 param = (; pdyn=2.0, dst=-87.0, byimf=2.0, bzimf=-5.0)
 # pdyn: Solar wind dynamic pressure [nPa]
 # dst: Dst index [nT]

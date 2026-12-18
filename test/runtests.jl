@@ -16,7 +16,7 @@ end
     ps = -0.533585131
     iopt = 2
     B_true = GSM(20.77213175686351, -0.6465547428023687, -15.071641970338984)
-    @test T89(iopt)(r_gsm, ps) == B_true
+    @test T89(Int32(iopt))(r_gsm, ps) == B_true
     model = T89(; iopt)
     @test model(GSM(r_gsm), time) ≈ B_true rtol = 1.0e-4
     @test_throws ArgumentError model(r_gsm, time)

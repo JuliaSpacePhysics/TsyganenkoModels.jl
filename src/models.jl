@@ -33,7 +33,7 @@ HEOS-1 and -2 (1969-1974), and ISEE-1 and -2 spacecraft data.
 
 # Usage
 ```julia
-model = T89(2)  # Kp level 2
+model = T89(2)  # Kp ≈ 1
 B = model([1, 2, 3], ps)  # Compute field at position
 ```
 
@@ -47,8 +47,8 @@ struct T89{T <: Integer, C} <: TsyganenkoModel
     cache::C
 end
 
-function T89(iopt)
-    @assert 1 ≤ iopt ≤ 7 "iopt must be between 1 and 7"
+function T89(iopt::Integer)
+    1 ≤ iopt ≤ 7 || throw(ArgumentError("iopt must be between 1 and 7, got $iopt"))
     cache = t89_init(iopt)
     return T89(iopt, cache)
 end

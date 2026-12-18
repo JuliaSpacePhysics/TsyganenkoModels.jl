@@ -10,7 +10,6 @@ const SXC = 4.0
 const XLWC2 = 50.0
 
 # Parameter array: 30 parameters × 7 Kp levels
-# Kp levels: 1=(0,0+), 2=(1-,1,1+), 3=(2-,2,2+), 4=(3-,3,3+), 5=(4-,4,4+), 6=(5-,5,5+), 7=(≥6-)
 const PARAM = [
     # Kp=1
     -116.53 -10719.0 42.375 59.753 -11363.0 1.7844 30.268 -0.035372 -0.066832 0.016456 -1.3024 0.0016529 0.0020293 20.289 -0.025203 224.91 -9234.8 22.788 7.8813 1.8362 -0.27228 8.8184 2.8714 14.468 32.177 0.01 0.0 7.0459 4.0 20.0;
@@ -30,7 +29,7 @@ const PARAM = [
 
 evalmodel(m::T89, x, y, z, ps::Real) = _t89_compute(x, y, z, ps, m.cache)
 
-function t89_init(iopt::Int)
+function t89_init(iopt::Integer)
     # Extract parameters for this Kp level
     A = @view PARAM[:, iopt]
 
@@ -67,7 +66,6 @@ function t89_init(iopt::Int)
     AK913 = AK9 * W3 + AK13 * W4
 
     return (;
-        iopt,
         AK1, AK2, AK3, AK4, AK5, AK6, AK7, AK8, AK9, AK10,
         AK11, AK12, AK13, AK14, AK15, AK16, AK17,
         DX, ADR, D0, DD, RC, G, AT, DT, DEL, P, Q, SX, GAM,
