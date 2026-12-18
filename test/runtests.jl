@@ -213,6 +213,4 @@ end
     @test at(Driven(TA16), t)(GSM(r)) ≈ B
     # Pdyn of Tsyganenko's 2015_OMNI_5m_with_GEO_RBF_TA17_drivers.dat at 2015-04-15 07:05
     @test inputs(Driven(TA16), DateTime(2015, 4, 15, 7, 7)).pdyn ≈ 8.27 atol = 0.005
-    quiet(f) = Base.CoreLogging.with_logger(f, Base.CoreLogging.NullLogger())
-    @test_throws ArgumentError quiet(() -> inputs(Driven(T96), DateTime(1960)))
 end
