@@ -24,4 +24,4 @@ model = tm.T96(pdyn=2.0, dst=-87.0, byimf=2.0, bzimf=-5.0)
 b = model([-5.1, 0.3, 2.8], ps)
 ```
 
-See the [Julia model constructors](https://JuliaSpacePhysics.github.io/TsyganenkoModels.jl/#API) for parameters and units.
+See the [Julia model constructors](https://JuliaSpacePhysics.github.io/TsyganenkoModels.jl/stable/api/) for parameters and units.
