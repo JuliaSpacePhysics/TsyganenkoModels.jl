@@ -39,7 +39,7 @@ function ts04_extall(pdyn, dst, byimf, bzimf, w1, w2, w3, w4, w5, w6, ps, x, y, 
         dlp2 = (pdyn / 2.0)^c.dlp2_exp
         B_tail = _tamp(c.tamp1, dlp1, w1, ws[1]) .* bt1 .+ _tamp(c.tamp2, dlp2, w2, ws[2]) .* bt2
 
-        # Birkeland (TS04 keeps only region-1 of each mode; r12, r22 unused)
+        # Birkeland (TS04 keeps only the first mode of each region; r12, r22 unused)
         znam = max(abs(dst), 20.0)
         xkappa1 = c.xkappa1.c * (znam / 20.0)^c.xkappa1.exp
         xkappa2 = c.xkappa2.c * (znam / 20.0)^c.xkappa2.exp
