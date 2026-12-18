@@ -3,7 +3,6 @@
 using TsyganenkoModels
 using Test
 using Aqua
-using Chairmarks
 
 @testset "Code quality (Aqua.jl)" begin
     Aqua.test_all(TsyganenkoModels)
@@ -16,25 +15,28 @@ end
     r_gsm = (-5.1, 0.3, 2.8)
     ps = -0.533585131
     iopt = 2
-    B_true = [20.77213175686351, -0.6465547428023687, -15.071641970338984]
+    B_true = GSM(20.77213175686351, -0.6465547428023687, -15.071641970338984)
     @test T89(iopt)(r_gsm, ps) == B_true
-    @test T89(; iopt)(r_gsm, time) ≈ B_true rtol = 1.0e-4
+    model = T89(; iopt)
+    @test model(GSM(r_gsm), time) ≈ B_true rtol = 1.0e-4
+    @test_throws ArgumentError model(r_gsm, time)
+    @test only(model([collect(r_gsm)], time; from = GSM)) ≈ B_true rtol = 1.0e-4
 
     param = (; pdyn = 2.0, dst = -87.0, byimf = 2.0, bzimf = -5.0)
 
-    @test T96(param)(r_gsm, ps) ≈ [61.17831041891597, -1.4611958991749145, -40.44973158310239]
-    @test T01(param)(r_gsm, ps) ≈ [46.972663449207076, 1.5442350206329172, -31.3541847716317] rtol = 1.0e-6
-    @test TS04(param)(r_gsm, ps) ≈ [25.835474201385036, 1.5987724615979861, -18.1054945348421]
+    @test T96(param)(r_gsm, ps) ≈ GSM(61.17831041891597, -1.4611958991749145, -40.44973158310239)
+    @test T01(param)(r_gsm, ps) ≈ GSM(46.972663449207076, 1.5442350206329172, -31.3541847716317) rtol = 1.0e-6
+    @test TS04(param)(r_gsm, ps) ≈ GSM(25.835474201385036, 1.5987724615979861, -18.1054945348421)
 
     # TA16_RBF.f (11/23/2021) compiled with gfortran; agrees to ~1e-9 as it truncates π and the degree-to-radian factor
-    @test TA16(pdyn = 2.0, symhc = -30.0, xind = 0.8, byimf = 3.0)(r_gsm, ps) ≈ [36.193199414830254, 2.4386939542793806, -19.349898119812217] rtol = 1.0e-8
+    @test TA16(pdyn = 2.0, symhc = -30.0, xind = 0.8, byimf = 3.0)(r_gsm, ps) ≈ GSM(36.193199414830254, 2.4386939542793806, -19.349898119812217) rtol = 1.0e-8
     @test TA16(pdyn = 6.0, symhc = -120.0, xind = 1.8, byimf = -7.0)((8.0, -3.0, 1.0), 0.4) ≈ GSM(54.775603850148237, -3.0340767211959898, 26.967360173238905) rtol = 1.0e-8
 
     @testset "near magnetopause and outside magnetosphere" begin
         # intermediate sigma case (S0 - DSIG < sigma < S0 + DSIG)
-        @test t96([-6.5, 13, 13.0], ps, param...) ≈ [10.64621818721388, -0.8896267128450983, 1.9983159012100993]
-        @test T01(param)([-6.5, 10, 13.0], ps) ≈ [33.90299388160385, -3.7496216888652825, -4.16584515175392] rtol = 1.0e-6
-        @test T01(param)([-6.5, 10, 23.0], ps) ≈ [-0.281726292169127, 3.0187227770015053, -0.45328468009496703] rtol = 1e-14
+        @test t96([-6.5, 13, 13.0], ps, param...) ≈ GSM(10.64621818721388, -0.8896267128450983, 1.9983159012100993)
+        @test T01(param)([-6.5, 10, 13.0], ps) ≈ GSM(33.90299388160385, -3.7496216888652825, -4.16584515175392) rtol = 1.0e-6
+        @test T01(param)([-6.5, 10, 23.0], ps) ≈ GSM(-0.281726292169127, 3.0187227770015053, -0.45328468009496703) rtol = 1e-14
     end
 end
 
@@ -44,18 +46,15 @@ end
     using GeoCotrans: at
     time = DateTime(2001, 1, 1, 2, 3, 4)
     r_gsm = GSM(-5.1, 0.3, 2.8)
-    model = TsyIGRF()
-    B_true = [289.34552144342604, -20.162245780356457, -68.44100172746695]
-    @test IGRF()(r_gsm, time) + T89(iopt = 3)(r_gsm, time) ≈ B_true
+    model = T89(3) + IGRF()
+    B_true = GSM(289.34552144342604, -20.162245780356457, -68.44100172746695)
     @test model(r_gsm, time) ≈ B_true
     calls = Ref(0)
     source = _ -> (calls[] += 1; (; iopt = 3))
-    bound = at(TsyIGRF(Driven(T89, source)), time)
+    bound = at(Driven(T89, source) + IGRF(), time)
     @test bound(r_gsm) ≈ model(r_gsm, time)
     @test bound(GSM(-4.0, 0.5, 1.0)) ≈ model(GSM(-4.0, 0.5, 1.0), time)
     @test calls[] == 1
-
-    @info @b TsyIGRF()($r_gsm, $time), IGRF()($r_gsm, $time) + T89(iopt = 3)($r_gsm, $time)
 end
 
 @testset "External magnetic fields - Components" begin
@@ -97,14 +96,14 @@ end
     )
 
     models = (;
-        T89 = TsyIGRF(T89(iopt = 2)),
-        T96 = TsyIGRF(T96(param)),
-        T01 = TsyIGRF(T01(param)),
-        TS04 = TsyIGRF(TS04(param)),
+        T89 = T89(2) + IGRF(),
+        T96 = T96(param) + IGRF(),
+        T01 = T01(param) + IGRF(),
+        TS04 = TS04(param) + IGRF(),
     )
 
     for name in keys(models)
-        sol = trace(r_gsm, time, Tsit5(); model = models[name], dir = 1, r0 = 1.1, rlim = 10.0)
+        sol = trace(r_gsm, time, Tsit5(); model = models[name], dir = 1, rmin = 1.1, rmax = 10.0)
         footpoint = GSM(sol.u[end]...)
         @test footpoint ≈ footpoints[name] rtol = 1.0e-2
     end
@@ -116,7 +115,10 @@ end
     t = DateTime(2001, 1, 1, 2, 3, 4)
     r = GSM(-5.1, 0.3, 2.8)
     param = (; pdyn = 2.0, dst = -87.0, byimf = 2.0, bzimf = -5.0)
-    @test TsyIGRF(Driven(T96, _ -> param))(r, t) == TsyIGRF(T96(param))(r, t)
+    @test (Driven(T96, _ -> param) + IGRF())(r, t) == (T96(param) + IGRF())(r, t)
+
+    wind = (; pdyn = 2.0, symhc = -30.0, xind = 0.8, byimf = 3.0, vgse = [-420., -35., 5.])
+    @test Driven(TA16, _ -> wind)(r, t) ≈ TA16(wind)(r, t)
 
     x = [NaN, 1.0, NaN, NaN, 4.0, NaN, NaN, NaN, 8.0, NaN]
     @test isequal(fill_gaps!(x; maxgap = 2), [NaN, 1, 2, 3, 4, NaN, NaN, NaN, 8, NaN])
@@ -200,15 +202,15 @@ end
     r = (-5.1, 0.3, 2.8)
     for M in (T96, T01, TS04)
         m = Driven(M)
-        @test m(r, t) == M(inputs(m, t))(r, dipole_tilt(t))
+        @test m(GSM(r), t) == M(inputs(m, t))(r, dipole_tilt(t))
     end
     using GeoCotrans: GSW, at, rotation
     p = inputs(Driven(TA16), t)
     f = GSW(p.vgse)
-    R = rotation(GSM() => f, t)
-    B = R' * TA16(; p...)(R * collect(r), dipole_tilt(t, f))
-    @test Driven(TA16)(r, t) ≈ B
-    @test at(Driven(TA16), t)(collect(r)) ≈ B
+    R = rotation(GSM => f, t)
+    B = GSM(R' * Vector(TA16(; p...)(R * collect(r), dipole_tilt(t, f))))
+    @test Driven(TA16)(GSM(r), t) ≈ B
+    @test at(Driven(TA16), t)(GSM(r)) ≈ B
     # Pdyn of Tsyganenko's 2015_OMNI_5m_with_GEO_RBF_TA17_drivers.dat at 2015-04-15 07:05
     @test inputs(Driven(TA16), DateTime(2015, 4, 15, 7, 7)).pdyn ≈ 8.27 atol = 0.005
     quiet(f) = Base.CoreLogging.with_logger(f, Base.CoreLogging.NullLogger())

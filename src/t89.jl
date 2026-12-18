@@ -44,7 +44,7 @@ function t89(x, y, z, ps, iopt; cache = nothing)
     return GSM(_t89_compute(x, y, z, ps, cache))
 end
 
-evalmodel(m::T89, x, y, z, ps::Real) = GSM(_t89_compute(x, y, z, ps, m.cache))
+evalmodel(m::T89, x, y, z, ps::Real) = _t89_compute(x, y, z, ps, m.cache)
 
 function t89_init(iopt::Int)
     # Extract parameters for this Kp level

@@ -1,19 +1,20 @@
 """
-    (m::TsyganenkoModel)(x, y, z, ps, args...; kw...) -> (Bx, By, Bz)
+    (m::TsyganenkoModel)(r, ps)
 
-Compute GSM components of the external magnetic field [nT] using Tsyganenko model `m`, given position in GSM coordinates (`x, y, z`) [Earth radii] and geodipole tilt angle [radians] `ps`.
+Compute the external magnetic field [nT] at position `r` [Earth radii] for dipole tilt `ps` [radians]. Both position and field use the model frame (GSM, or GSW for TA16 with solar wind velocity).
 """
-abstract type TsyganenkoModel <: ExternalFieldModel end
+abstract type TsyganenkoModel <: MagneticFieldModel end
 
-native_csys(::TsyganenkoModel) = (GSM(), Cartesian3())
+frame(::TsyganenkoModel) = GSM
 
 # `model` at the dipole tilt `ps` of a fixed time
-struct Tilted{M, T} <: ExternalFieldModel
+struct Tilted{M, T} <: MagneticFieldModel
     model::M
     ps::T
 end
-GeoCotrans.freeze(m::TsyganenkoModel, t) = Tilted(m, dipole_tilt(t, native_csys(m)[1]))
-native_csys(m::Tilted) = native_csys(m.model)
+GeoCotrans.freeze(m::TsyganenkoModel, t::AbstractTime) = Tilted(m, dipole_tilt(t, frame(m)))
+GeoCotrans.freeze(m::TsyganenkoModel, ps::Real) = Tilted(m, ps)
+frame(m::Tilted) = frame(m.model)
 evalmodel(m::Tilted, x, y, z, ::Any; kw...) = evalmodel(m.model, x, y, z, m.ps; kw...)
 
 # Generic model types

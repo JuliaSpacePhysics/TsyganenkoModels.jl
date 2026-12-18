@@ -3,13 +3,14 @@ module TsyganenkoModels
 using Dates: AbstractTime
 using LinearAlgebra: ×, ⋅
 using GeoCotrans
-using GeoCotrans: ExternalFieldModel, CompositeFieldModel, GSM, GSW, Cartesian3, SVector, dipole_tilt
-import GeoCotrans: evalmodel, getcsys, native_csys, evaluate_model
+using GeoCotrans: MagneticFieldModel
+using StaticArrays: SVector
+import GeoCotrans: evalmodel, frame
 export t89, t96, t01, ts04, dipole_tilt
-export T89, T96, T01, TS04, TA16, TsyIGRF, IGRF
+export T89, T96, T01, TS04, TA16, IGRF
 export Driven
 
-export getcsys, GSM, GEO
+export GSM, GEO
 
 include("dual.jl")
 include("models.jl")
@@ -23,10 +24,7 @@ include("t96.jl")
 include("t01.jl")
 include("ts04.jl")
 include("ta16.jl")
-include("composition.jl")
 include("driven.jl")
-
-Base.@deprecate getcsys(m::Union{TsyganenkoModel, TsyIGRF, Driven}) GeoCotrans.native_csys(m)
 
 for f in (:t89, :t96, :t01, :ts04)
     @eval $f(x, y, z, t::AbstractTime, args...; kw...) = $f(x, y, z, dipole_tilt(t), args...; kw...)
@@ -40,10 +38,11 @@ evalmodel(m::TsyganenkoModel, x, y, z, t::AbstractTime) = evalmodel(GeoCotrans.f
 
 for T in (:T89, :T96, :T01, :TS04, :TA16)
     @eval $T(nt::NamedTuple) = $T(; nt...)
-    @eval (m::$T)(r::Union{Tuple, AbstractVector}, ps::Real; kw...) = begin
-        @assert length(r) == 3
-        evalmodel(m, r[1], r[2], r[3], ps; kw...)
-    end
+end
+
+function (m::TsyganenkoModel)(r::Union{Tuple, AbstractVector{<:Number}}, ps::Real)
+    length(r) == 3 || throw(DimensionMismatch("expected 3 position components, got $(length(r))"))
+    return frame(m)(evalmodel(m, r[1], r[2], r[3], ps))
 end
 
 end

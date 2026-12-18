@@ -26,7 +26,6 @@ Modeling of Earth's Magnetosphere Using Spacecraft Magnetometer Data.
 The model interface allows you to configure a model once and use it for multiple field calculations:
 
 ```@example quickstart
-using Pkg; Pkg.add("TsyganenkoModels")
 using TsyganenkoModels
 using Dates
 
@@ -43,7 +42,7 @@ t = DateTime("1970-01-01T00:01:40")
 𝐫 = [1, 2, 3]
 ps = -0.533585131  # dipole tilt angle [radians]
 
-# Using dipole tilt angle
+# With a tilt, 𝐫 defaults to the model frame (GSM, or GSW for TA16 with vgse)
 B_t89 = model_t89(𝐫, ps)
 ```
 
@@ -53,13 +52,12 @@ B_t96 = T96(param)(𝐫, ps)
 B_t01 = T01(param)(𝐫, ps)
 B_ts04 = TS04(param)(𝐫, ps)
 
-# Using time (auto-calculates dipole tilt)
-T89(3)(𝐫, t)
+# With a time, specify the position frame
+model_t89(GSM(𝐫), t)  # or model_t89(𝐫, t; from = GSM)
 
-# Using `TsyIGRF` to combine IGRF14 model and one Tsyganenko model (default T89)
-TsyIGRF()(𝐫, t)
-# This is equivalent to
-IGRF()(GSM(𝐫), t) .+ T89(3)(𝐫, t)
+# Include Earth's internal field
+total = model_t89 + IGRF()
+total(GSM(𝐫), t)
 ```
 
 ## Comparison with [`geopack`](https://github.com/tsssss/geopack)
@@ -84,7 +82,7 @@ db_py = Geopack.t89(opt, ps, xgsm, ygsm, zgsm)
 # using TsyganenkoModels
 db_jl = T89(opt)(𝐫, ps)
 
-@test db_py ≈ db_jl
+@test db_py ≈ Vector(db_jl)
 ```
 
 ### Model Result Comparison
@@ -101,15 +99,15 @@ parmod = [pdyn, dst, byimf, bzimf, g1, g2]
 
 db_t96_py = Geopack.t96(parmod, ps, xgsm, ygsm, zgsm)
 db_t96_jl = T96(; pdyn, dst, byimf, bzimf)(𝐫, ps)
-@test db_t96_jl ≈ db_t96_py rtol = 1e-6
+@test Vector(db_t96_jl) ≈ db_t96_py rtol = 1e-6
 
 db_t01_py = Geopack.t01(parmod, ps, xgsm, ygsm, zgsm)
 db_t01_jl = T01(; pdyn, dst, byimf, bzimf)(𝐫, ps)
 
-@test db_t01_jl ≈ db_t01_py rtol = 1e-6
+@test Vector(db_t01_jl) ≈ db_t01_py rtol = 1e-6
 ```
 
-The internal magnetic field could be computed using `igrf` from [`GeoCotrans`](https://github.com/JuliaSpacePhysics/GeoCotrans.jl).
+The internal magnetic field could be computed using `IGRF()` from [`GeoCotrans`](https://github.com/JuliaSpacePhysics/GeoCotrans.jl).
 
 Here we verify the result with `igrf_gsm` from `Geopack`.
 
@@ -117,9 +115,8 @@ Here we verify the result with `igrf_gsm` from `Geopack`.
 using GeoCotrans
 
 b0_py = Geopack.igrf_gsm(xgsm, ygsm, zgsm)
-b0_jl = GeoCotrans.igrf(GSM(𝐫), t)
-@test b0_jl ≈ b0_py rtol = 1e-5
-@test GeoCotrans.get_igrf_coeffs(t)[1] ≈ Geopack.load_igrf(ut)[1]
+b0_jl = IGRF()(GSM(𝐫), t)
+@test Vector(b0_jl) ≈ b0_py rtol = 1e-5
 ```
 
 ### Performance Benchmarks
@@ -130,7 +127,7 @@ using Chairmarks
 @b TsyganenkoModels.T96($pdyn, $dst, $byimf, $bzimf)($𝐫, $ps), Geopack.t96([$pdyn, $dst, $byimf, $bzimf, 0, 0], $ps, $𝐫...)
 @b TsyganenkoModels.T01(; pdyn, dst, byimf, bzimf)($𝐫, $ps), Geopack.t01([pdyn, dst, byimf, bzimf, 0, 0], $ps, $𝐫...)
 
-@b GeoCotrans.igrf(GSM($𝐫), t), Geopack.igrf_gsm($𝐫...)
+@b IGRF()(GSM($𝐫), t), Geopack.igrf_gsm($𝐫...)
 ```
 
 ## API
