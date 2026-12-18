@@ -122,8 +122,7 @@ Data-based model of the external magnetospheric magnetic field, calibrated by:
 3. IMF By and Bz (nanotesla)
 4. G1 and G2 indices
 
-**ATTENTION**: The model is based on data taken sunward from X=-15 Re, and hence
-becomes invalid at larger tailward distances.
+The [T01 fit](https://geo.phys.spbu.ru/~tsyganenko/T01_01c.html) excludes positions tailward of GSM X = −15 Earth radii.
 
 # References
 - Tsyganenko, N.A., JGR, 2002

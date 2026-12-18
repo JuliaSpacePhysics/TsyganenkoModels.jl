@@ -2,6 +2,7 @@
     TS04(; pdyn, dst, byimf, bzimf, w1=0.0, w2=0.0, w3=0.0, w4=0.0, w5=0.0, w6=0.0)
 
 Tsyganenko-Sitnov 04 model with solar wind parameters and W indices.
+The fit excludes positions tailward of GSM X = −15 Earth radii.
 
 # Parameters
 - `pdyn`: Solar wind dynamic pressure [nPa]
@@ -19,7 +20,7 @@ B = model([1, 2, 3], ps)  # Compute field at position
 # References
 - Tsyganenko, N. A., and Sitnov, M. I. (2005), Modeling the dynamics of the inner magnetosphere during strong geomagnetic storms, J. Geophys. Res., 110, A03208, https://doi.org/10.1029/2004JA010798.
 - [TS05 magnetic field model](https://geo.phys.spbu.ru/~tsyganenko/empirical-models/magnetic_field/ts05)
-- [Fortran implementation (TS04c.for)](https://geo.phys.spbu.ru/~tsyganenko/models/ts04/TS04c.for)
+- [Fortran implementation (TS04c.for)](https://geo.phys.spbu.ru/~tsyganenko/TS04c.html)
 """
 struct TS04{T} <: TsyganenkoModel
     pdyn::T
@@ -43,7 +44,7 @@ include("ts04_funcs.jl")
 
 
 function ts04(x, y, z, ps, pdyn, dst, byimf, bzimf, w1 = 0.0, w2 = 0.0, w3 = 0.0, w4 = 0.0, w5 = 0.0, w6 = 0.0)
-    x < -20.0 && @warn "The model is valid sunward from X=-15 Re only, while you are trying to use it at X=$x"
+    x < -15 && @warn "TS04 is invalid tailward of GSM X = −15 Earth radii" x maxlog = 1
     dst_ast = dst * 0.8 - 13.0 * sqrt(pdyn)
     return ts04_extall(pdyn, dst_ast, byimf, bzimf, w1, w2, w3, w4, w5, w6, ps, x, y, z)
 end
