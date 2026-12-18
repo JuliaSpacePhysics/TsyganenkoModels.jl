@@ -7,7 +7,8 @@ using TsyganenkoModels: inputs, fill_gaps!, t01_g, ts05_w, ta16_inputs
     @test (Driven(T96, _ -> param) + IGRF())(r, t) == (T96(param) + IGRF())(r, t)
 
     wind = (; pdyn = 2.0, symhc = -30.0, xind = 0.8, byimf = 3.0, vgse = [-420., -35., 5.])
-    @test Driven(TA16, _ -> wind)(r, t) ≈ TA16(wind)(r, t)
+    @test Driven(TA16, _ -> wind)(r, t) == TA16(wind)(r, t)
+    @test Driven(TA16, _ -> wind)(GEO(-5.1, 0.3, 2.8), t) == TA16(wind)(GEO(-5.1, 0.3, 2.8), t)
 
     x = [NaN, 1.0, NaN, NaN, 4.0, NaN, NaN, NaN, 8.0, NaN]
     @test isequal(fill_gaps!(x; maxgap = 2), [NaN, 1, 2, 3, 4, NaN, NaN, NaN, 8, NaN])
