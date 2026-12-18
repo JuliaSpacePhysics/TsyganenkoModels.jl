@@ -5,12 +5,16 @@ on:
       - main
     paths:
       - "src/**"
+      - "ext/**"
+      - "data/**"
       - "test/**"
       - "Project.toml"
     tags: ["*"]
   pull_request:
-      paths:
+    paths:
       - "src/**"
+      - "ext/**"
+      - "data/**"
       - "test/**"
       - "Project.toml"
   workflow_dispatch:
@@ -23,7 +27,7 @@ jobs:
   test:
     uses: JuliaSpacePhysics/actions/.github/workflows/julia-ci.yml@main
     with:
-      versions: '["1", "pre"]'
+      versions: '["1", "lts"]'
     permissions:
       actions: write
       contents: read
