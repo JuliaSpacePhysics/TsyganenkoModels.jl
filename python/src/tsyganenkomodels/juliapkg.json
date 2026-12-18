@@ -2,6 +2,7 @@
   "julia": "1.10",
   "packages": {
     "TsyganenkoModels": {
+      "version": "^0.2",
       "uuid": "14dfbe45-703c-4bf3-b096-15691adbb981"
     }
   }
