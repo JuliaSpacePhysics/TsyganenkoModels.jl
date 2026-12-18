@@ -2,10 +2,17 @@
 
 Modeling of Earth's Magnetosphere Using Spacecraft Magnetometer Data
 
-## Quickstart
+## Installation
 
 ```julia
 using Pkg; Pkg.add("TsyganenkoModels")
+```
+
+## Quickstart
+
+Configure a model once and reuse it across positions.
+
+```julia
 using TsyganenkoModels, Dates
 
 t = DateTime(2001, 1, 1, 2, 3, 4)
@@ -16,7 +23,11 @@ model(𝐫, t)  # External field [nT]
 
 total = model + IGRF()
 total(𝐫, t)  # External + internal field [nT]
+
+model([-5.1, 0.3, 2.8], t; from = GSM)  # Plain vectors need a frame when passing a time
 ```
+
+A single position returns a field vector tagged with its frame: use `B.x`, `B.y`, `B.z` for components or `Vector(B)` to discard the frame.
 
 ## Models and parameters
 
@@ -44,10 +55,11 @@ TsyganenkoModels.inputs(Driven(TS04), t)  # the parameters used
 Driven(T96, t -> (; pdyn = 2.0, dst = -10.0, byimf = 0.0, bzimf = -2.0))  # any source: a function of time
 ```
 
-For Python users, see the wrapper in [`python/`](python/README.md) (PyPI: [`tsyganenkomodels-jl`](https://pypi.org/project/tsyganenkomodels-jl/)).
+For Python users, see the wrapper in [`python/`](https://github.com/JuliaSpacePhysics/TsyganenkoModels.jl/blob/main/python/README.md) (PyPI: [`tsyganenkomodels-jl`](https://pypi.org/project/tsyganenkomodels-jl/)).
 
 ## Elsewhere
 
+- [IRBEM.jl](https://github.com/JuliaSpacePhysics/IRBEM.jl): wrapper for the IRBEM Fortran library, which supports more Tsyganenko models but may be outdated and slower than these native implementations
 - [tsyganenko/empirical-models](https://geo.phys.spbu.ru/~tsyganenko/empirical-models/): original source of the Tsyganenko models in Fortran
 - [tsssss/geopack](https://github.com/tsssss/geopack): Python version of geopack and Tsyganenko models
 - [IDL Geopack DLM](https://korthhaus.com/idl-software/idl-geopack-dlm/)
