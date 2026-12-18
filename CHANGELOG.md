@@ -1,3 +1,7 @@
+# Changelog
+
+## 0.2.0
+
 ### Changed
 
 - **Breaking** GeoCotrans 0.4 requires a frame for time-based calls, e.g. `model(GSM(𝐫), t)` or `model(𝐫, t; from = GSM)`. Use `GSM` and `GEO` in place of `GSM()` and `GEO()`.

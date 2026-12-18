@@ -1,6 +1,6 @@
 [project]
 name = "tsyganenkomodels-jl"
-version = "0.1.0"
+version = "0.2.0"
 description = "Python wrapper for TsyganenkoModels.jl - access Tsyganenko magnetic field models via Julia"
 readme = "README.md"
 license = "MIT"

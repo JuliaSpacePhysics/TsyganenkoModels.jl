@@ -1,5 +1,7 @@
 """Python wrapper for TsyganenkoModels.jl."""
 
+from importlib.metadata import version as _version
+
 from juliacall import Main as jl
 
 # Load the Julia package
@@ -22,7 +24,7 @@ TS04 = jl.TsyganenkoModels.TS04
 TA16 = jl.TsyganenkoModels.TA16
 IGRF = jl.TsyganenkoModels.IGRF
 
-__version__ = "0.1.0"
+__version__ = _version("tsyganenkomodels-jl")
 
 __all__ = [
     "dipole_tilt",
