@@ -14,6 +14,8 @@ makedocs(;
     ),
     pages=[
         "Home" => "index.md",
+        "Validation" => "validation.md",
+        "API" => "api.md",
     ],
 )
 
