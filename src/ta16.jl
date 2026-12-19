@@ -37,7 +37,7 @@ struct TA16{T, F} <: TsyganenkoModel
 end
 
 TA16(; pdyn, symhc, xind, byimf, vgse = nothing) =
-    TA16(promote(pdyn, symhc, xind, byimf)..., isnothing(vgse) ? GSM : GSW(vgse))
+    TA16(promote(_pressure(pdyn), symhc, xind, byimf)..., isnothing(vgse) ? GSM : GSW(vgse))
 
 frame(m::TA16) = m.frame
 

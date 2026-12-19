@@ -9,6 +9,14 @@ using Dates
     Aqua.test_all(TsyganenkoModels; persistent_tasks = false)
 end
 
+@testset "Dynamic pressure" begin
+    for pdyn in (NaN, Inf, 0.0, -1.0)
+        for M in (T96, T01, TS04)
+            @test_throws DomainError M(; pdyn, dst = -10, byimf = 0, bzimf = 0)
+        end
+        @test_throws DomainError TA16(; pdyn, symhc = -30, xind = 0.8, byimf = 3)
+    end
+end
 
 @testset "External magnetic fields" begin
     time = DateTime(2001, 1, 1, 2, 3, 4)
