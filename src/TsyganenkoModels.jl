@@ -8,7 +8,7 @@ using StaticArrays: SVector
 import GeoCotrans: evalmodel, frame
 export dipole_tilt
 export T89, T96, T01, TS04, TA16, IGRF
-export Driven
+export Driven, Tilted
 
 export GSM, GEO
 
@@ -30,11 +30,6 @@ evalmodel(m::TsyganenkoModel, x, y, z, t::AbstractTime) = evalmodel(GeoCotrans.f
 
 for T in (:T89, :T96, :T01, :TS04, :TA16)
     @eval $T(nt::NamedTuple) = $T(; nt...)
-end
-
-function (m::TsyganenkoModel)(r::Union{Tuple, AbstractVector{<:Number}}, ps::Real)
-    length(r) == 3 || throw(DimensionMismatch("expected 3 position components, got $(length(r))"))
-    return frame(m)(evalmodel(m, r[1], r[2], r[3], ps))
 end
 
 end

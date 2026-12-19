@@ -8,7 +8,7 @@ using Geopack
 using Dates
 
 t = DateTime("1970-01-01T00:01:40")
-𝐫 = [1, 2, 3]
+𝐫 = GSM(1, 2, 3)
 
 # using geopack
 xgsm, ygsm, zgsm = 𝐫
@@ -18,7 +18,7 @@ ps = Geopack.recalc(ut)
 db_py = Geopack.t89(opt, ps, xgsm, ygsm, zgsm)
 
 # using TsyganenkoModels
-db_jl = T89(opt)(𝐫, ps)
+db_jl = Tilted(T89(opt), ps)(𝐫)
 
 @test db_py ≈ Vector(db_jl)
 ```
@@ -36,11 +36,11 @@ g2 = 0.0
 parmod = [pdyn, dst, byimf, bzimf, g1, g2]
 
 db_t96_py = Geopack.t96(parmod, ps, xgsm, ygsm, zgsm)
-db_t96_jl = T96(; pdyn, dst, byimf, bzimf)(𝐫, ps)
+db_t96_jl = Tilted(T96(; pdyn, dst, byimf, bzimf), ps)(𝐫)
 @test Vector(db_t96_jl) ≈ db_t96_py rtol = 1e-6
 
 db_t01_py = Geopack.t01(parmod, ps, xgsm, ygsm, zgsm)
-db_t01_jl = T01(; pdyn, dst, byimf, bzimf)(𝐫, ps)
+db_t01_jl = Tilted(T01(; pdyn, dst, byimf, bzimf), ps)(𝐫)
 
 @test Vector(db_t01_jl) ≈ db_t01_py rtol = 1e-6
 ```
@@ -53,7 +53,7 @@ Here we verify the result with `igrf_gsm` from `Geopack`.
 using GeoCotrans
 
 b0_py = Geopack.igrf_gsm(xgsm, ygsm, zgsm)
-b0_jl = IGRF()(GSM(𝐫), t)
+b0_jl = IGRF()(𝐫, t)
 @test Vector(b0_jl) ≈ b0_py rtol = 1e-5
 ```
 
@@ -61,11 +61,11 @@ b0_jl = IGRF()(GSM(𝐫), t)
 
 ```@repl comparison
 using Chairmarks
-@b TsyganenkoModels.T89(2)($𝐫, $ps)
+@b Tilted(T89(2), $ps)($𝐫)
 @b Geopack.t89(2, $ps, $𝐫...)
-@b TsyganenkoModels.T96($pdyn, $dst, $byimf, $bzimf)($𝐫, $ps), Geopack.t96([$pdyn, $dst, $byimf, $bzimf, 0, 0], $ps, $𝐫...)
-@b TsyganenkoModels.T01(; pdyn, dst, byimf, bzimf)($𝐫, $ps), Geopack.t01([pdyn, dst, byimf, bzimf, 0, 0], $ps, $𝐫...)
+@b Tilted(T96($pdyn, $dst, $byimf, $bzimf), $ps)($𝐫), Geopack.t96([$pdyn, $dst, $byimf, $bzimf, 0, 0], $ps, $𝐫...)
+@b Tilted(T01(; pdyn, dst, byimf, bzimf), $ps)($𝐫), Geopack.t01([pdyn, dst, byimf, bzimf, 0, 0], $ps, $𝐫...)
 
-@b IGRF()(GSM($𝐫), t)
+@b IGRF()($𝐫, t)
 @b Geopack.igrf_gsm($𝐫...)
 ```

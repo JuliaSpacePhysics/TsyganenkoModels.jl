@@ -6,14 +6,9 @@ from juliacall import Main as jl
 
 # Load the Julia package
 jl.seval("using TsyganenkoModels")
-# JuliaCall wraps Python lists as PyList{Any} <: AbstractVector{Any}
-jl.seval("""
-function (m::TsyganenkoModels.TsyganenkoModel)(r::PythonCall.PyList, ps::Real)
-    length(r) == 3 || throw(DimensionMismatch("expected 3 position components, got $(length(r))"))
-    return m((r[1], r[2], r[3]), ps)
-end
-""")
 
+GSM = jl.TsyganenkoModels.GSM
+Tilted = jl.TsyganenkoModels.Tilted
 dipole_tilt = jl.TsyganenkoModels.dipole_tilt
 
 # Model constructors/types
@@ -27,6 +22,8 @@ IGRF = jl.TsyganenkoModels.IGRF
 __version__ = _version("tsyganenkomodels-jl")
 
 __all__ = [
+    "GSM",
+    "Tilted",
     "dipole_tilt",
     "T89",
     "T96",

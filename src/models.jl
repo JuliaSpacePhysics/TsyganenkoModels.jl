@@ -8,13 +8,18 @@ function _pressure(pdyn)
     return pdyn
 end
 
-# `model` at the dipole tilt `ps` of a fixed time
-struct Tilted{M, T} <: MagneticFieldModel
+"""
+    Tilted(model, tilt)
+
+Fix the dipole tilt in radians in the model's native frame.
+"""
+struct Tilted{M <: TsyganenkoModel, T <: Real} <: MagneticFieldModel
     model::M
     ps::T
 end
 GeoCotrans.freeze(m::TsyganenkoModel, t::AbstractTime) = Tilted(m, dipole_tilt(t, frame(m)))
-GeoCotrans.freeze(m::TsyganenkoModel, ps::Real) = Tilted(m, ps)
+GeoCotrans.freeze(::TsyganenkoModel, ::Real) =
+    throw(ArgumentError("expected a time, got a number. For a dipole tilt in radians, use Tilted(model, tilt)(r)"))
 frame(m::Tilted) = frame(m.model)
 evalmodel(m::Tilted, x, y, z, ::Any; kw...) = evalmodel(m.model, x, y, z, m.ps; kw...)
 
@@ -36,12 +41,6 @@ Tsyganenko 89 model with Kp-dependent parameters.
 # Model Description
 Valid up to geocentric distances of 70 RE. Based on merged IMP-A through J (1966-1974),
 HEOS-1 and -2 (1969-1974), and ISEE-1 and -2 spacecraft data.
-
-# Usage
-```julia
-model = T89(2)  # Kp ≈ 1
-B = model([-5.1, 0.3, 2.8], -0.53)  # GSM position in Earth radii, tilt in radians
-```
 
 # References
 - Tsyganenko, N.A., "A magnetospheric magnetic field model with a warped tail current sheet",
@@ -72,12 +71,6 @@ Tsyganenko 96 model with solar wind parameters.
 - `dst`: Dst index [nT]
 - `byimf`: IMF By component [nT]
 - `bzimf`: IMF Bz component [nT]
-
-# Usage
-```julia
-model = T96(pdyn=2.0, dst=-87.0, byimf=2.0, bzimf=-5.0)
-B = model([-5.1, 0.3, 2.8], -0.53)  # GSM position in Earth radii, tilt in radians
-```
 
 # Model Description
 Data-based model calibrated by solar wind pressure, Dst index, and IMF By/Bz components.
@@ -115,12 +108,6 @@ Tsyganenko 01 model with solar wind parameters.
 - `bzimf`: IMF Bz component [nT]
 - `g1`: G1 index (default: 0.0)
 - `g2`: G2 index (default: 0.0)
-
-# Usage
-```julia
-model = T01(pdyn=2.0, dst=-87.0, byimf=2.0, bzimf=-5.0)
-B = model([-5.1, 0.3, 2.8], -0.53)  # GSM position in Earth radii, tilt in radians
-```
 
 # Model Description
 Data-based model of the external magnetospheric magnetic field, calibrated by:

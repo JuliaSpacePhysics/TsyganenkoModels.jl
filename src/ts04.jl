@@ -11,12 +11,6 @@ The fit excludes positions tailward of GSM X = −15 Earth radii.
 - `bzimf`: IMF Bz component [nT]
 - `w1-w6`: Time integrals of the driving variables (time integrals from the beginning of a storm, see reference for definitions)
 
-# Usage
-```julia
-model = TS04(pdyn=2.0, dst=-87.0, byimf=2.0, bzimf=-5.0, w1=0.5)
-B = model([-5.1, 0.3, 2.8], -0.53)  # GSM position in Earth radii, tilt in radians
-```
-
 # References
 - Tsyganenko, N. A., and Sitnov, M. I. (2005), Modeling the dynamics of the inner magnetosphere during strong geomagnetic storms, J. Geophys. Res., 110, A03208, https://doi.org/10.1029/2004JA010798.
 - [TS05 magnetic field model](https://geo.phys.spbu.ru/~tsyganenko/empirical-models/magnetic_field/ts05)

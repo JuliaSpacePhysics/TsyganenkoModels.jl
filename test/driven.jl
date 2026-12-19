@@ -91,12 +91,13 @@ end
     r = (-5.1, 0.3, 2.8)
     for M in (T96, T01, TS04)
         m = Driven(M)
-        @test m(GSM(r), t) == M(inputs(m, t))(r, dipole_tilt(t))
+        @test m(GSM(r), t) == Tilted(M(inputs(m, t)), dipole_tilt(t))(GSM(r))
     end
     p = inputs(Driven(TA16), t)
     f = GSW(p.vgse)
     R = rotation(GSM => f, t)
-    B = GSM(R' * Vector(TA16(; p...)(R * collect(r), dipole_tilt(t, f))))
+    field = Tilted(TA16(; p...), dipole_tilt(t, f))
+    B = GSM(R' * Vector(field(f(R * collect(r)))))
     @test Driven(TA16)(GSM(r), t) ≈ B
     @test at(Driven(TA16), t)(GSM(r)) ≈ B
     # Pdyn of Tsyganenko's 2015_OMNI_5m_with_GEO_RBF_TA17_drivers.dat at 2015-04-15 07:05

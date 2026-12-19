@@ -5,7 +5,7 @@ using Dates
 const SUITE = BenchmarkGroup()
 
 # Representative inputs
-const r_gsm = (-5.1, 0.3, 2.8)
+const r_gsm = GSM(-5.1, 0.3, 2.8)
 const ps = -0.533585131
 const param = (; pdyn = 2.0, dst = -87.0, byimf = 2.0, bzimf = -5.0)
 const x, y, z = r_gsm
@@ -13,11 +13,11 @@ const time = DateTime(2001, 1, 1, 2, 3, 4)
 
 # ── Model-level ────────────────────────────────────────────────────────────────
 models = SUITE["models"] = BenchmarkGroup()
-models["T89"] = @benchmarkable T89(2)($r_gsm, $ps)
-models["T96"] = @benchmarkable T96($param)($r_gsm, $ps)
-models["T01"] = @benchmarkable T01($param)($r_gsm, $ps)
-models["TS04"] = @benchmarkable TS04($param)($r_gsm, $ps)
-models["TA16"] = @benchmarkable TA16(pdyn = 2.0, symhc = -30.0, xind = 0.8, byimf = 2.0)($r_gsm, $ps)
+models["T89"] = @benchmarkable Tilted(T89(2), $ps)($r_gsm)
+models["T96"] = @benchmarkable Tilted(T96($param), $ps)($r_gsm)
+models["T01"] = @benchmarkable Tilted(T01($param), $ps)($r_gsm)
+models["TS04"] = @benchmarkable Tilted(TS04($param), $ps)($r_gsm)
+models["TA16"] = @benchmarkable Tilted(TA16(pdyn = 2.0, symhc = -30.0, xind = 0.8, byimf = 2.0), $ps)($r_gsm)
 
 # ── Shared field components ────────────────────────────────────────────────────
 components = SUITE["components"] = BenchmarkGroup()

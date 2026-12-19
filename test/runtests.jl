@@ -19,32 +19,43 @@ end
 end
 
 @testset "External magnetic fields" begin
+    using GeoCotrans: GSW
     time = DateTime(2001, 1, 1, 2, 3, 4)
-    r_gsm = (-5.1, 0.3, 2.8)
+    xyz = [-5.1, 0.3, 2.8]
+    r = GSM(xyz)
     ps = -0.533585131
-    iopt = 2
+    model = T89(iopt = Int32(2))
     B_true = GSM(20.77213175686351, -0.6465547428023687, -15.071641970338984)
-    @test T89(Int32(iopt))(r_gsm, ps) == B_true
-    model = T89(; iopt)
-    @test model(GSM(r_gsm), time) ≈ B_true rtol = 1.0e-4
-    @test_throws ArgumentError model(r_gsm, time)
-    @test only(model([collect(r_gsm)], time; from = GSM)) ≈ B_true rtol = 1.0e-4
+    @test model(r, time) ≈ B_true rtol = 1.0e-4
+    @test_throws ArgumentError model(r, ps)
+
+    field = Tilted(model, ps)
+    @test field(r) == B_true
+    @test field(r, time + Month(6)) == B_true
 
     param = (; pdyn = 2.0, dst = -87.0, byimf = 2.0, bzimf = -5.0)
 
-    @test T96(param)(r_gsm, ps) ≈ GSM(61.17831041891597, -1.4611958991749145, -40.44973158310239)
-    @test T01(param)(r_gsm, ps) ≈ GSM(46.972663449207076, 1.5442350206329172, -31.3541847716317) rtol = 1.0e-6
-    @test TS04(param)(r_gsm, ps) ≈ GSM(25.835474201385036, 1.5987724615979861, -18.1054945348421)
+    t96 = Tilted(T96(param), ps)
+    t01 = Tilted(T01(param), ps)
+    @test t96(r) ≈ GSM(61.17831041891597, -1.4611958991749145, -40.44973158310239)
+    @test t01(r) ≈ GSM(46.972663449207076, 1.5442350206329172, -31.3541847716317) rtol = 1.0e-6
+    @test Tilted(TS04(param), ps)(r) ≈ GSM(25.835474201385036, 1.5987724615979861, -18.1054945348421)
 
     # TA16_RBF.f (11/23/2021) compiled with gfortran; agrees to ~1e-9 as it truncates π and the degree-to-radian factor
-    @test TA16(pdyn = 2.0, symhc = -30.0, xind = 0.8, byimf = 3.0)(r_gsm, ps) ≈ GSM(36.193199414830254, 2.4386939542793806, -19.349898119812217) rtol = 1.0e-8
-    @test TA16(pdyn = 6.0, symhc = -120.0, xind = 1.8, byimf = -7.0)((8.0, -3.0, 1.0), 0.4) ≈ GSM(54.775603850148237, -3.0340767211959898, 26.967360173238905) rtol = 1.0e-8
+    vgse = (-400.0, 30.0, 0.0)
+    gsw = GSW(vgse)
+    quiet = TA16(; pdyn = 2.0, symhc = -30.0, xind = 0.8, byimf = 3.0, vgse)
+    storm = TA16(pdyn = 6.0, symhc = -120.0, xind = 1.8, byimf = -7.0)
+    wind = Tilted(quiet, ps)
+    @test_throws ArgumentError wind(r)
+    @test wind(gsw(xyz)) ≈ gsw(36.193199414830254, 2.4386939542793806, -19.349898119812217) rtol = 1.0e-8
+    @test Tilted(storm, 0.4)(GSM(8.0, -3.0, 1.0)) ≈ GSM(54.775603850148237, -3.0340767211959898, 26.967360173238905) rtol = 1.0e-8
 
     @testset "near magnetopause and outside magnetosphere" begin
         # intermediate sigma case (S0 - DSIG < sigma < S0 + DSIG)
-        @test T96(param)([-6.5, 13, 13.0], ps) ≈ GSM(10.64621818721388, -0.8896267128450983, 1.9983159012100993)
-        @test T01(param)([-6.5, 10, 13.0], ps) ≈ GSM(33.90299388160385, -3.7496216888652825, -4.16584515175392) rtol = 1.0e-6
-        @test T01(param)([-6.5, 10, 23.0], ps) ≈ GSM(-0.281726292169127, 3.0187227770015053, -0.45328468009496703) rtol = 1e-14
+        @test t96(GSM(-6.5, 13, 13.0)) ≈ GSM(10.64621818721388, -0.8896267128450983, 1.9983159012100993)
+        @test t01(GSM(-6.5, 10, 13.0)) ≈ GSM(33.90299388160385, -3.7496216888652825, -4.16584515175392) rtol = 1.0e-6
+        @test t01(GSM(-6.5, 10, 23.0)) ≈ GSM(-0.281726292169127, 3.0187227770015053, -0.45328468009496703) rtol = 1e-14
     end
 end
 
