@@ -60,6 +60,7 @@ function T89(iopt::Integer)
 end
 
 T89(; iopt) = T89(iopt)
+Base.show(io::IO, m::T89) = print(io, "T89(", m.iopt, ")")
 
 """
     T96(; pdyn, dst, byimf, bzimf)
