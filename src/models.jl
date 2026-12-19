@@ -2,6 +2,12 @@ abstract type TsyganenkoModel <: MagneticFieldModel end
 
 frame(::TsyganenkoModel) = GSM
 
+# Undefined magnetopause distance otherwise selects the outside field in _switch
+function _pressure(pdyn)
+    isfinite(pdyn) && pdyn > 0 || throw(DomainError(pdyn, "pdyn must be finite and positive"))
+    return pdyn
+end
+
 # `model` at the dipole tilt `ps` of a fixed time
 struct Tilted{M, T} <: MagneticFieldModel
     model::M
@@ -93,7 +99,7 @@ struct T96{T} <: TsyganenkoModel
 end
 
 function T96(; pdyn, dst, byimf, bzimf)
-    return T96(promote(pdyn, dst, byimf, bzimf)...)
+    return T96(promote(_pressure(pdyn), dst, byimf, bzimf)...)
 end
 
 """
@@ -137,5 +143,5 @@ struct T01{T} <: TsyganenkoModel
 end
 
 function T01(; pdyn, dst, byimf, bzimf, g1 = 0.0, g2 = 0.0)
-    return T01(promote(pdyn, dst, byimf, bzimf, g1, g2)...)
+    return T01(promote(_pressure(pdyn), dst, byimf, bzimf, g1, g2)...)
 end

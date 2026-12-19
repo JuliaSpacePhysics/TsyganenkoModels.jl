@@ -36,7 +36,7 @@ struct TS04{T} <: TsyganenkoModel
 end
 
 function TS04(; pdyn, dst, byimf, bzimf, w1 = 0.0, w2 = 0.0, w3 = 0.0, w4 = 0.0, w5 = 0.0, w6 = 0.0)
-    return TS04(promote(pdyn, dst, byimf, bzimf, w1, w2, w3, w4, w5, w6)...)
+    return TS04(promote(_pressure(pdyn), dst, byimf, bzimf, w1, w2, w3, w4, w5, w6)...)
 end
 
 include("ts04_consts.jl")
