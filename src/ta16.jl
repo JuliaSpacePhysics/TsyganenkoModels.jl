@@ -87,6 +87,7 @@ const TA16_RINGS, TA16_SINCOSφ = let nlat = 9, rh = 8.0
 end
 
 function evalmodel(m::TA16, x, y, z, ps::Real)
+    x < -15 && @warn "TA16 is invalid tailward of X = −15 Earth radii" x frame = frame(m) maxlog = 1
     (; pdyn, symhc, xind, byimf) = m
     sps, cps = sincos(ps)
     tps = sps / cps
