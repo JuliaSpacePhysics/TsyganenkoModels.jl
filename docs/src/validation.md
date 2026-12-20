@@ -36,11 +36,12 @@ g2 = 0.0
 parmod = [pdyn, dst, byimf, bzimf, g1, g2]
 
 db_t96_py = Geopack.t96(parmod, ps, xgsm, ygsm, zgsm)
-db_t96_jl = Tilted(T96(; pdyn, dst, byimf, bzimf), ps)(𝐫)
+param = (; pdyn, dst, byimf, bzimf)
+db_t96_jl = Tilted(T96(param), ps)(𝐫)
 @test Vector(db_t96_jl) ≈ db_t96_py rtol = 1e-6
 
 db_t01_py = Geopack.t01(parmod, ps, xgsm, ygsm, zgsm)
-db_t01_jl = Tilted(T01(; pdyn, dst, byimf, bzimf), ps)(𝐫)
+db_t01_jl = Tilted(T01(param), ps)(𝐫)
 
 @test Vector(db_t01_jl) ≈ db_t01_py rtol = 1e-6
 ```
@@ -63,8 +64,8 @@ b0_jl = IGRF()(𝐫, t)
 using Chairmarks
 @b Tilted(T89(2), $ps)($𝐫)
 @b Geopack.t89(2, $ps, $𝐫...)
-@b Tilted(T96($pdyn, $dst, $byimf, $bzimf), $ps)($𝐫), Geopack.t96([$pdyn, $dst, $byimf, $bzimf, 0, 0], $ps, $𝐫...)
-@b Tilted(T01(; pdyn, dst, byimf, bzimf), $ps)($𝐫), Geopack.t01([pdyn, dst, byimf, bzimf, 0, 0], $ps, $𝐫...)
+@b Tilted(T96($param), $ps)($𝐫), Geopack.t96([$pdyn, $dst, $byimf, $bzimf, 0, 0], $ps, $𝐫...)
+@b Tilted(T01($param), $ps)($𝐫), Geopack.t01([pdyn, dst, byimf, bzimf, 0, 0], $ps, $𝐫...)
 
 @b IGRF()($𝐫, t)
 @b Geopack.igrf_gsm($𝐫...)
