@@ -3,7 +3,7 @@ module TsyganenkoModels
 using Dates: AbstractTime
 using LinearAlgebra: ×, ⋅
 using GeoCotrans
-using GeoCotrans: MagneticFieldModel
+using GeoCotrans: MagneticFieldModel, at
 using StaticArrays: SVector
 import GeoCotrans: evalmodel, frame
 export dipole_tilt
@@ -11,6 +11,7 @@ export T89, T96, T01, TS04, TA16, IGRF
 export Driven, Tilted
 
 export GSM, GEO
+VERSION >= v"1.11" && eval(Meta.parse("public at"))
 
 include("dual.jl")
 include("models.jl")

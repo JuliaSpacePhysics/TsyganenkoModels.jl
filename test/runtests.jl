@@ -64,7 +64,7 @@ end
 
 @testset "Composite magnetic fields" begin
     using Dates
-    using GeoCotrans: at
+    using TsyganenkoModels: at
     time = DateTime(2001, 1, 1, 2, 3, 4)
     r_gsm = GSM(-5.1, 0.3, 2.8)
     model = T89(3) + IGRF()
