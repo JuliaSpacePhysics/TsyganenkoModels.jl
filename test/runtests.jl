@@ -19,7 +19,7 @@ end
 end
 
 @testset "External magnetic fields" begin
-    using GeoCotrans: GSW
+    using GeoCotrans: GSW, rotation
     time = DateTime(2001, 1, 1, 2, 3, 4)
     xyz = [-5.1, 0.3, 2.8]
     r = GSM(xyz)
@@ -31,7 +31,9 @@ end
 
     field = Tilted(model, ps)
     @test field(r) == B_true
-    @test field(r, time + Month(6)) == B_true
+    later = time + Month(6)
+    R = rotation(GSM => GEO, later)
+    @test field(GEO(R * xyz), later) ≈ GEO(R * Vector(B_true))
 
     param = (; pdyn = 2.0, dst = -87.0, byimf = 2.0, bzimf = -5.0)
 
