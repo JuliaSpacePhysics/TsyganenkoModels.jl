@@ -14,6 +14,7 @@ Configure a model once and reuse it across positions.
 
 ```julia
 using TsyganenkoModels, Dates
+using TsyganenkoModels: at
 
 t = DateTime(2001, 1, 1, 2, 3, 4)
 𝐫 = GSM(-5.1, 0.3, 2.8)  # Earth radii
@@ -24,7 +25,12 @@ model(𝐫, t)  # External field [nT]
 total = model + IGRF()
 total(𝐫, t)  # External + internal field [nT]
 
-model([-5.1, 0.3, 2.8], t; from = GSM)  # Plain vectors need a frame when passing a time
+model([-5.1, 0.3, 2.8], t; from = GSM)  # Plain vectors need a frame
+
+# Reuse the same time and input frame across positions
+field = at(total, t; from = GSM)
+field(𝐫)
+field([-4.0, 0.5, 1.0])
 ```
 
 A single position returns a field vector tagged with its frame: use `B.x`, `B.y`, `B.z` for components or `Vector(B)` to discard the frame.
@@ -54,6 +60,8 @@ t = DateTime("2017-09-08T12:00")
 TsyganenkoModels.inputs(Driven(TS04), t)  # the parameters used
 Driven(T96, t -> (; pdyn = 2.0, dst = -10.0, byimf = 0.0, bzimf = -2.0))  # any source: a function of time
 ```
+
+For repeated evaluations, `at(Driven(TS04) + IGRF(), t)` looks up the drivers once.
 
 For Python users, see the wrapper in [`python/`](https://github.com/JuliaSpacePhysics/TsyganenkoModels.jl/blob/main/python/README.md) (PyPI: [`tsyganenkomodels-jl`](https://pypi.org/project/tsyganenkomodels-jl/)).
 
