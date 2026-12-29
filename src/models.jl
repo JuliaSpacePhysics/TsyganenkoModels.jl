@@ -21,7 +21,7 @@ GeoCotrans.freeze(m::TsyganenkoModel, t::AbstractTime) = Tilted(m, dipole_tilt(t
 GeoCotrans.freeze(::TsyganenkoModel, ::Real) =
     throw(ArgumentError("expected a time, got a number. For a dipole tilt in radians, use Tilted(model, tilt)(r)"))
 frame(m::Tilted) = frame(m.model)
-evalmodel(m::Tilted, x, y, z, ::Any; kw...) = evalmodel(m.model, x, y, z, m.ps; kw...)
+evalmodel(m::Tilted, x, y, z, ::Any) = evalmodel(m.model, x, y, z, m.ps)
 
 """
     T89(iopt::Integer)
