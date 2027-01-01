@@ -51,14 +51,10 @@ function t96(x, y, z, ps, pdyn, dst, byimf, bzimf)
     oimf = (oimfx, oimfy, oimfz)
 
     rimfampl = reconn * bt
-    x0 = X00 / xappa
-    am = AM0 / xappa
-    rho2 = y^2 + z^2
-    sigma = _sigma(x, x0, am, rho2)
+    sigma = _sigma_t96(x, y, z, xappa)
 
-    s0 = 1.08
     dsig = 0.005
-    return _switch(sigma, s0, dsig, ps, x, y, z, oimf; q0 = T96_DIPOLE_STRENGTH) do
+    return _switch(sigma, T96_S0, dsig, ps, x, y, z, oimf; q0 = T96_DIPOLE_STRENGTH) do
         xx = x * xappa; yy = y * xappa; zz = z * xappa
         cf = dipshld(ps, xx, yy, zz)
         brc, bt2, bt3 = tailrc96(ps, xx, yy, zz)
@@ -71,6 +67,8 @@ function t96(x, y, z, ps, pdyn, dst, byimf, bzimf)
         @. rimf * rimfampl + cf * xappa3 + b1ampl * r1 + b2ampl * r2 + rcampl * brc + tampl2 * bt2 + tampl3 * bt3
     end
 end
+
+_sigma_t96(x, y, z, xappa) = _sigma(x, X00 / xappa, AM0 / xappa, y^2 + z^2)
 
 function _sigma(x, x0, am, rho2)
     xmxm = max(am + x - x0, 0.0)

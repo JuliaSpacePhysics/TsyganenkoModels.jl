@@ -62,6 +62,31 @@ end
 end
 
 
+@testset "Magnetopause" begin
+    using GeoCotrans: at, rotation
+    time = DateTime(2015, 3, 17, 17)
+    param = (; pdyn = 2.0, dst = -20.0, byimf = 2.0, bzimf = -5.0)
+    ψ = 0.3
+    is_ext(f, r, q0) = (B = Vector(f(GSM(r))) .+ TsyganenkoModels.dipole(ψ, r...; q0); abs(B[1]) < 1.0e-9 && abs(B[2] * param.bzimf - B[3] * param.byimf) < 1.0e-9)
+    for (M, q0) in ((T96, 30574.0), (T01, 30115.0), (TS04, 30115.0)), u in ([1, 0, 0], [-0.6, 0, 0.8])
+        field = Tilted(M(param), ψ)
+        lo, hi = 5.0, 40.0
+        for _ in 1:12; mid = (lo + hi) / 2; inside_magnetopause(field, GSM(mid * u)) ? (lo = mid) : (hi = mid); end
+        @test is_ext(field, 1.1 * hi * u, q0) && !is_ext(field, 0.9 * lo * u, q0)
+    end
+    r = [7.0, 5.0, 1.0]
+    model = Driven(TS04, _ -> param) + IGRF()
+    for s in (1, 2)
+        rgeo = rotation(GSM => GEO, time) * (s * r)
+        @test inside_magnetopause(model, GEO(rgeo), time) == (s == 1)
+        @test inside_magnetopause(at(model, time; from = GEO), rgeo) == (s == 1)
+        @test inside_magnetopause(at(model, time; from = GSM), GEO(rgeo)) == (s == 1)
+    end
+    @test inside_magnetopause(T96(param), GSM(r))
+    @test_throws ArgumentError inside_magnetopause(T01(param), GSM(r))
+    @test_throws ArgumentError inside_magnetopause(T89(2) + IGRF(), GSM(r), time)
+end
+
 @testset "Composite magnetic fields" begin
     using Dates
     using TsyganenkoModels: at

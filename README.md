@@ -26,6 +26,7 @@ model([-5.1, 0.3, 2.8], t; from = GSM)  # Plain vectors need a frame
 field = at(total, t; from = GSM)
 field(𝐫)
 field([-4.0, 0.5, 1.0])
+inside_magnetopause(field, 𝐫)  # T96, T01, TS04 (or inside_magnetopause(total, 𝐫, t))
 ```
 
 A single position returns a field vector tagged with its frame: use `B.x`, `B.y`, `B.z` for components or `Vector(B)` to discard the frame.

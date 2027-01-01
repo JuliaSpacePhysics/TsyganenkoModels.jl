@@ -8,16 +8,12 @@ function ts04_extall(pdyn, dst, byimf, bzimf, w1, w2, w3, w4, w5, w6, ps, x, y, 
     xx, yy, zz = x * xappa, y * xappa, z * xappa
 
     sps = sin(ps)
-    x0 = MP_X0 / xappa; am = MP_A / xappa; s0 = MP_S0
 
     # TS04 uses a single (theta-independent) IMF penetration factor.
     oimf = (0.0, byimf * c.factimf, bzimf * c.factimf)
 
-    xss, zss = _warped_xz(x, y, z, sps, c.rh0)
-    rho2 = y^2 + zss^2
-    sigma = _sigma(xss, x0, am, rho2)
-
-    return _switch(sigma, s0, 0.005, ps, x, y, z, oimf; q0 = 30115.0) do
+    sigma = _sigma_warped(x, y, z, sps, xappa, c.rh0)
+    return _switch(sigma, MP_S0, 0.005, ps, x, y, z, oimf; q0 = 30115.0) do
         _amp(c, w, β) = c.c + c.w * _sat(w, β)
         _tamp(c, dlp, w, β) = c.c + c.dlp * dlp + c.w * _sat(w, β)
 

@@ -4,7 +4,6 @@ function t01_extall(pdyn, dst, byimf, bzimf, g1, g2, ps, x, y, z)
     xappa3 = xappa^3
     xx, yy, zz = x * xappa, y * xappa, z * xappa
     sps = sin(ps)
-    x0 = MP_X0 / xappa; am = MP_A / xappa; s0 = MP_S0
     bimf = (0.0, byimf, bzimf)
 
     theta = (byimf == 0.0 && bzimf == 0.0) ? 0.0 : (t = atan(byimf, bzimf); t <= 0 ? t + 2π : t)
@@ -12,11 +11,8 @@ function t01_extall(pdyn, dst, byimf, bzimf, g1, g2, ps, x, y, z)
     factimf = c.factimf.c + c.factimf.sth * sthetah
     oimf = (0.0, byimf * factimf, bzimf * factimf)
 
-    xss, zss = _warped_xz(x, y, z, sps, c.rh0)
-    rho2 = y^2 + zss^2
-    sigma = _sigma(xss, x0, am, rho2)
-
-    return _switch(sigma, s0, 0.003, ps, x, y, z, oimf; q0 = 30115.0) do
+    sigma = _sigma_warped(x, y, z, sps, xappa, c.rh0)
+    return _switch(sigma, MP_S0, 0.003, ps, x, y, z, oimf; q0 = 30115.0) do
         _tail_amp(c, dlp, g1, dst) = c.c + c.dlp * dlp + c.g1 * g1 + c.dst * dst
         _birk_amp(c) = c.c + c.g2 * g2
         _rc_amp(c) = c.c + c.dst * dst + c.sqp * sqrt(pdyn)

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `inside_magnetopause(model, 𝐫, t)` for `T96`, `T01` and `TS04`.
+
 ## 0.2.0
 
 ### Changed

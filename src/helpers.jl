@@ -3,6 +3,12 @@ const MP_A  = 34.586
 const MP_S0 = 1.196
 const MP_X0 = 3.4397
 
+# Magnetopause coordinate of T01 and TS04: the surface is at `MP_S0`, the field switches around it
+@inline function _sigma_warped(x, y, z, sps, xappa, rh0)
+    xss, zss = _warped_xz(x, y, z, sps, rh0)
+    return _sigma(xss, MP_X0 / xappa, MP_A / xappa, y^2 + zss^2)
+end
+
 @inline function _switch(f, sigma, s0, dsig, ps, x, y, z, oimf; q0)
     return if sigma < (s0 + dsig)
         b = f()
@@ -23,6 +29,7 @@ end
 # Solves the Tsyganenko hinging equation by Picard iteration; converges in <20 steps.
 @inline function _warped_xz(x, y, z, sps, rh0; rh2 = -5.2)
     r = sqrt(x^2 + y^2 + z^2)
+    iszero(r) && return x, z
     xss, zss = x, z
     for _ in 1:20
         rh = rh0 + rh2 * (zss / r)^2
